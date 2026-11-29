@@ -1,54 +1,77 @@
-# Notes API (`web-http-lab`)
+# Notes API (FastAPI + PostgreSQL)
 
-Учебный REST API сервис для управления заметками на базе FastAPI.
+Простой и быстрый REST API сервис для управления заметками с сохранением данных в PostgreSQL.
 
-## Как запустить проект локально
+## 🚀 Быстрый старт
 
-1. Клонируйте репозиторий и перейдите в папку проекта:
+### 1. Клонирование и настройка окружения
+
+Склонируйте репозиторий и перейдите в папку с проектом:
+```bash
+git clone https://github.com/vladislav07070/web-http-lab.git
+cd web-http-lab
+```
+
+Создайте и активируйте виртуальное окружение:
+```bash
+python -m venv .venv
+
+# Windows (PowerShell):
+.venv\Scripts\Activate.ps1
+
+# Linux / macOS / Git Bash:
+source .venv/bin/activate
+```
+
+Установите зависимости:
+```bash
+pip install -r requirements.txt
+```
+
+### 2. Настройка базы данных
+
+1. Убедитесь, что сервер **PostgreSQL** запущен.
+2. Создайте пустую базу данных `web_http_lab_db`.
+3. Накатите схему таблиц из файла `schema.sql`:
    ```bash
-   git clone https://github.com
-   cd web-http-lab
+   psql -U postgres -d web_http_lab_db -f schema.sql
+   ```
+4. Создайте файл `.env` в корне проекта и укажите данные для подключения к вашей БД:
+   ```env
+   DATABASE_URL=postgresql://<username>:<password>@localhost:5432/web_http_lab_db
    ```
 
-2. Создайте и активируйте виртуальное окружение:
-   ```bash
-   python -m venv .venv
-   # Для Windows (PowerShell):
-   .venv\Scripts\Activate.ps1
-   # Для Git Bash / Linux / macOS:
-   source .venv/Scripts/activate
-   ```
+### 3. Запуск сервера
 
-3. Установите зависимости:
-   ```bash
-   pip install -r requirements.txt
-   ```
+Запустите приложение с помощью Uvicorn:
+```bash
+uvicorn main:app --reload
+```
 
-4. Запустите сервер:
-   ```bash
-   uvicorn main:app --reload
-   ```
-
-После запуска интерактивная документация Swagger UI доступна по адресу: **http://127.0.0.1:8000/docs**
+После запуска сервис будет доступен по адресу `http://127.0.0.1:8000`.  
+Интерактивная документация **Swagger UI** для тестирования запросов: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
 ---
 
-## Список Endpoints
+## 🛠 Доступные эндпоинты
 
-* `GET /` — главная страница (приветственное сообщение)
-* `GET /hello` — приветствие от Notes API
-* `GET /health` — проверка работоспособности сервиса
-* `GET /notes` — получение списка всех заметок
-* `POST /notes` — создание новой заметки
-* `GET /notes/{note_id}` — получение конкретной заметки по `id`
+| Метод | Эндпоинт | Описание |
+| :--- | :--- | :--- |
+| `GET` | `/` | Главная страница с приветствием |
+| `GET` | `/hello` | Приветствие от Notes API |
+| `GET` | `/health` | Проверка работоспособности сервиса (Healthcheck) |
+| `GET` | `/notes` | Получить список всех заметок |
+| `POST` | `/notes` | Создать новую заметку |
+| `GET` | `/notes/{note_id}` | Получить конкретную заметку по её `id` |
 
 ---
 
-## Примеры Request / Response
+## 📝 Примеры работы с API
 
-### 1. Создание заметки (`POST /notes`)
+### Создание заметки
+`POST /notes`
 
-**Request:**
+**Тело запроса:**
 ```json
 {
   "title": "Купить продукты",
@@ -56,7 +79,7 @@
 }
 ```
 
-**Response (`201 Created`):**
+**Ответ (`201 Created`):**
 ```json
 {
   "id": 1,
@@ -65,9 +88,12 @@
 }
 ```
 
-### 2. Получение списка заметок (`GET /notes`)
+---
 
-**Response (`200 OK`):**
+### Получение списка заметок
+`GET /notes`
+
+**Ответ (`200 OK`):**
 ```json
 [
   {
@@ -78,9 +104,12 @@
 ]
 ```
 
-### 3. Получение заметки по ID (`GET /notes/1`)
+---
 
-**Response (`200 OK`):**
+### Получение заметки по ID
+`GET /notes/1`
+
+**Ответ (`200 OK`):**
 ```json
 {
   "id": 1,
@@ -95,9 +124,3 @@
   "detail": "Note not found"
 }
 ```
-
----
-
-## Ограничения
-
-* **Хранение в памяти (in-memory):** все заметки хранятся в списке в оперативной памяти сервера. После перезапуска приложения все созданные данные исчезают.
